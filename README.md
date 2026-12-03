@@ -49,6 +49,25 @@ answering from memory alone.
 5. `chat.py` is the chat loop: ask a
    question, read the generated answer,
    then see the passages it came from.
+6. `embedding_retriever.py` is retriever
+   version 2 (added 2026-12-03). Instead
+   of counting shared words, a small
+   embedding model (all-MiniLM-L6-v2)
+   turns each chunk into a vector of 384
+   numbers, and FAISS finds the chunks
+   whose vectors point the same way as
+   the question (cosine similarity). It
+   keeps the same heading bonus, and its
+   trust gate uses the raw cosine score:
+   real questions about the notes score
+   0.51 and up, the off-topic test
+   question scores 0.26, and the gate
+   sits at 0.35. Run the chat with
+   `--embeddings` to use it; the TF-IDF
+   retriever stays the default, and
+   `compare_retrievers.py` runs both
+   over the same ten test questions
+   (results in `TESTS.md`).
 
 ## How to run
 
@@ -73,6 +92,16 @@ files. Then:
 venv/bin/python chat.py
 ```
 
+For the embedding retriever, build its
+index once (about 3 minutes; it is saved
+in `index/` and reused after that), then
+run the chat with the flag:
+
+```bash
+venv/bin/python build_index.py
+venv/bin/python chat.py --embeddings
+```
+
 Type `quit` to stop. The first run loads
 the answer model, which takes about 18
 seconds; answers take a few seconds each
@@ -85,6 +114,15 @@ on a normal laptop CPU.
   chunks, writes `chunks.json`
 - `retriever.py` — TF-IDF search over
   the chunks, with the trust rule
+- `embedding_retriever.py` — version 2:
+  embedding search (all-MiniLM-L6-v2 +
+  FAISS), same interface as `retriever.py`
+- `build_index.py` — builds the FAISS
+  index in `index/` for the embedding
+  retriever
+- `compare_retrievers.py` — runs the ten
+  test questions through both retrievers
+  and prints the top passages side by side
 - `generator.py` — writes answers from
   passages (small local model, or a
   template fallback)
@@ -107,7 +145,8 @@ on a normal laptop CPU.
   (Qwen2.5-0.5B-Instruct, about 1 GB)
 - `TESTS.md` — test questions and results
 - `requirements.txt` — scikit-learn,
-  transformers (torch comes from the CPU
+  transformers, sentence-transformers,
+  faiss-cpu (torch comes from the CPU
   index, see above)
 
 ## What it can answer
@@ -160,10 +199,16 @@ including two misses and why they happened.
 
 ## Next steps
 
-- Step 3 (this step): the minimax fix,
-  plus the repo prepared for GitHub
-  (`.gitignore`, setup steps, first
-  commit). Nothing is pushed yet.
-- Possible next projects: the multi-step
-  AI agent, then the failure-mode
-  checker.
+- Step 3: the minimax fix, plus the repo
+  prepared for GitHub (`.gitignore`,
+  setup steps, first commit).
+- Version 2 (2026-12-03): the embedding
+  retriever described above. On the ten
+  test questions it matched TF-IDF on
+  seven and returned a cleaner top 3 on
+  three (tf-idf, define a function, word
+  embedding), and it still refuses the
+  off-topic question. See `TESTS.md`.
+- Possible next step: a hybrid retriever
+  that combines the TF-IDF and embedding
+  rankings.

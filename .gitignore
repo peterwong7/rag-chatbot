@@ -9,3 +9,7 @@ venv/
 # Local answer model (about 1 GB, see
 # README for where to download it)
 models/
+
+# FAISS index for the embedding
+# retriever (rebuilt by build_index.py)
+index/

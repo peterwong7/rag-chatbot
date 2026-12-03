@@ -398,3 +398,124 @@ instead. Same 10 questions, 1049 chunks.
   section heading names a question
   word, and the generator labels each
   passage with its source.
+
+# Embeddings round — retriever v2
+
+Tested on 2026-12-03 with
+`compare_retrievers.py`: the same ten
+questions through the TF-IDF retriever
+and the new embedding retriever
+(all-MiniLM-L6-v2 vectors, FAISS cosine
+search, heading bonus kept). Scores
+below are the embedding retriever's;
+the two scales are not comparable.
+
+## 1. "What is a list in Python?"
+
+- Top: CS50P Week 9, List Comprehensions,
+  score 0.790
+- Verdict: **right**. All three top
+  passages are about Python lists.
+
+## 2. "How does minimax work?"
+
+- Top: CS50AI Lecture 0, Depth-Limited
+  Minimax, score 0.796
+- Verdict: **right**. Same three
+  minimax passages as TF-IDF, in the
+  same order.
+
+## 3. "What is a neural network?"
+
+- Top: CS50AI Lecture 5, Neural Network
+  Structure, score 1.071
+- Verdict: **right**. The top passage
+  is the definitional one; TF-IDF's top
+  was the general Neural Networks
+  passage, also right.
+
+## 4. "What is tf-idf?"
+
+- Top: Glossary - tf-idf, score 1.081
+- Verdict: **right**, and cleaner than
+  TF-IDF: its second and third hits are
+  Lecture 6 on language and the
+  bag-of-words model, where TF-IDF's
+  were TensorFlow code that only shares
+  the letters "tf".
+
+## 5. "How do you define a function?"
+
+- Top: CS50P Week 0, the def hello
+  passage, score 0.659
+- Verdict: **right**. The second hit is
+  the Functions section itself; TF-IDF's
+  third hit was test code.
+
+## 6. "What is breadth-first search?"
+
+- Top: CS50AI Lecture 0, Breadth-First
+  Search, score 1.203
+- Verdict: **right**. Same top two as
+  TF-IDF.
+
+## 7. "What is the capital of France?"
+
+- Top: CS50AI Lecture 6, Attention,
+  raw cosine 0.26 — below the 0.35 gate
+- Verdict: **right** (refused). The
+  first build of the gate used the
+  boosted score and let this through at
+  0.260; the gate now uses the raw
+  cosine without the heading bonus.
+  Real questions' top hits score 0.51
+  and up, so 0.35 sits between.
+- End to end: chat.py --embeddings
+  answers this question with "I don't
+  know from the notes."
+
+## 8. "What is backpropagation?"
+
+- Top: CS50AI Lecture 5,
+  Backpropagation, score 0.781
+- Verdict: **right**. One honest note:
+  the second hit is Backtracking Search,
+  a sound-alike from Lecture 3, not the
+  same topic.
+
+## 9. "What is a word embedding?"
+
+- Top: Glossary - Word embedding,
+  score 1.060
+- Verdict: **right**, and the clearest
+  win of the round: all three top
+  passages are on topic (glossary,
+  word2vec, Word Representation), where
+  TF-IDF's second hit was unrelated
+  code. Fitting, for this question.
+- End to end: the generated answer
+  quotes the glossary passage and is
+  correct.
+
+## 10. "How do I open a file in Python?"
+
+- Top: CS50P Week 6, File I/O,
+  score 0.927; the open passage second
+  at 0.885
+- Verdict: **right**. TF-IDF has the
+  same two passages in the other order.
+
+## Embeddings summary
+
+- Right: 10 of 10, with the off-topic
+  question refused, same as TF-IDF.
+- Embeddings returned a cleaner top 3
+  on 3 questions (4, 5, 9) and matched
+  TF-IDF on the other 7. It never did
+  worse.
+- The existing step 2 and step 3 test
+  scripts still pass unchanged.
+- Cost of the upgrade: a one-time
+  index build of about 3 minutes for
+  1049 chunks, and a model download of
+  about 90 MB. Searching is instant.
