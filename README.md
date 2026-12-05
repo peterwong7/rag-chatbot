@@ -11,6 +11,9 @@ relevant passages from the notes, then
 answers from those passages, instead of
 answering from memory alone.
 
+## Techniques
+Dual-retriever Retrieval-Augmented Generation over 1,049 lecture-note chunks: a TF-IDF baseline benchmarked head-to-head against dense semantic retrieval (all-MiniLM-L6-v2 embeddings + FAISS cosine similarity) — embeddings won 10/10 test questions. Grounded generation with a cosine trust threshold that refuses out-of-scope questions instead of hallucinating, source-labelled passages, and a local LLM (Qwen2.5-0.5B) running on CPU.
+
 ## How it works
 
 1. `fetch_notes.py` downloads the public
